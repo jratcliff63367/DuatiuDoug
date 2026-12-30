@@ -33,7 +33,7 @@ static size_t append(char* bytes, size_t size, size_t count, void* context) noex
     }
 }
 
-string post(const string& url, const string& body, const Row& headers, int seconds)
+string post(const string& url, const string& body, const Row& headers, int seconds, const string& caFile)
 {
     unique_ptr<CURL, decltype(&curl_easy_cleanup)> handle(curl_easy_init(), curl_easy_cleanup);
     auto* c = handle.get();
@@ -49,6 +49,8 @@ string post(const string& url, const string& body, const Row& headers, int secon
         list.reset(next);
     }
     string response;
+    if (!caFile.empty() && curl_easy_setopt(c, CURLOPT_CAINFO, caFile.c_str()) != CURLE_OK)
+        throw runtime_error("Cannot configure provider trust bundle");
     curl_easy_setopt(c, CURLOPT_URL, url.c_str());
     curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(c, CURLOPT_NOPROXY, "localhost,127.0.0.1");

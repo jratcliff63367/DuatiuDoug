@@ -12,6 +12,19 @@ int main()
     using namespace doug;
     View v;
     v.scene = "lobby";
+    v.robot = "Anubis";
+    v.partnerRobot = "Sekhmet";
+    v.name = "Doug-2";
+    if (command("What robot am I using?", v).reply.find("Sekhmet") == std::string::npos ||
+        command("Which robot are you using?", v).reply.find("Anubis") == std::string::npos ||
+        command("What is your name?", v).reply.find("Doug-2") == std::string::npos)
+        return 1;
+    Json history = Json::array({{{"role", "user"}, {"content", "My favorite arena is Luxor."}},
+                                {{"role", "assistant"}, {"content", "I like Aswan."}}});
+    if (recall("What did I say my favorite arena was?", history) != "You said: My favorite arena is Luxor." ||
+        recall("What did you say?", history) != "I said: I like Aswan." ||
+        recall("What did I say about Aswan?", history).find("can't") == std::string::npos)
+        return 1;
     if (!command("join me", v).action.empty())
         return 1;
     v.partnerRoom = "17";

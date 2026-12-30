@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <map>
+#include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
@@ -14,22 +15,33 @@ using Fields = std::map<std::string, std::string>; ///< Unencoded action paramet
 using Row = std::vector<std::string>;              ///< One tagged protocol row.
 using Rows = std::vector<Row>;                     ///< Ordered response including rolling chat.
 
+/** @brief One run's cloud allowance. Only the exclusive inference worker may spend it. */
+struct Allowance
+{
+    unsigned remaining; ///< Estimated tokens available across seats, including failed reservations.
+    unsigned output;    ///< Maximum completion size requested per call.
+    bool modern;        ///< Send max_completion_tokens instead of the legacy max_tokens field.
+};
+
 /** @brief Immutable worker configuration. Never copied into prompts. */
 struct Model
 {
-    std::string endpoint; ///< Full chat completions URL or empty for offline controls.
-    std::string name;     ///< Provider model identifier.
-    std::string key;      ///< Optional remote bearer credential.
-    std::string persona;  ///< Operator-defined conversational style.
-    int timeout = 30;     ///< Maximum inference time in seconds.
+    std::string endpoint;                 ///< Full chat completions URL or empty for offline controls.
+    std::string name;                     ///< Provider model identifier.
+    std::string key;                      ///< Optional remote bearer credential.
+    std::string caFile;                   ///< Optional remote provider trust bundle. Never used for the game.
+    std::string persona;                  ///< Operator-defined conversational style.
+    std::shared_ptr<Allowance> allowance; ///< Null for local and offline pilots.
+    int timeout = 30;                     ///< Maximum inference time in seconds.
 };
 
 /** @brief A validated menu action or plain chat response. */
 struct Decision
 {
-    std::string action; ///< Empty for conversation only.
-    Fields fields;      ///< Whitelisted menu arguments, never credentials.
-    std::string reply;  ///< Text for a conversational response.
+    std::string action;   ///< Empty for conversation only.
+    Fields fields;        ///< Whitelisted menu arguments, never credentials.
+    std::string reply;    ///< Text for a conversational response.
+    bool remember = true; ///< False for local notices returned by the inference worker.
 };
 
 /** @brief Latest visible game state. No tickets or private messages.
@@ -37,6 +49,8 @@ struct Decision
  */
 struct View
 {
+    std::string name;           ///< Server-assigned guest name.
+    std::string partnerRobot;   ///< Partner chassis from the visible roster, empty when absent.
     std::string scene;          ///< lobby, staging or match.
     std::string room;           ///< Current room number, zero outside a room.
     std::string team;           ///< Wire team index.
@@ -51,9 +65,11 @@ struct View
  * @param body Serialized payload.
  * @param headers Complete HTTP header lines for this request.
  * @param seconds Overall timeout in seconds.
+ * @param caFile Optional CA bundle for this request. Empty uses platform defaults.
  * @return Body up to 1 MiB.
  */
-std::string post(const std::string& url, const std::string& body, const Row& headers, int seconds);
+std::string post(const std::string& url, const std::string& body, const Row& headers, int seconds,
+                 const std::string& caFile = {});
 
 /** @brief Execute a player operation without redirects.
  * @param base Validated lobby origin or derived match URL.
@@ -75,6 +91,13 @@ std::string lower(std::string text);
  * @return Validated operation or empty decision for unknown input.
  */
 Decision command(std::string input, const View& view);
+
+/** @brief Retrieve an attributed quotation for a direct recall question.
+ * @param input Human request, without the optional name prefix.
+ * @param history Same-channel discussion in chronological order.
+ * @return Quotation, explicit miss or empty for unrelated questions.
+ */
+std::string recall(const std::string& input, const Json& history);
 
 /** @brief Run a single blocking inference on a worker thread.
  * @param model Configuration copied at dispatch.

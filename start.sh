@@ -2,7 +2,7 @@
 # Start one private CPU backend only for managed local mode.
 set -euo pipefail
 cd "$(dirname "$0")"
-if [[ $# != 2 ]]; then echo "Usage: bash start.sh GAME_ORIGIN PARTNER" >&2; exit 2; fi
+if [[ $# != 2 && $# != 4 ]]; then echo "Usage: bash start.sh GAME_ORIGIN PARTNER [--players N]" >&2; exit 2; fi
 [[ -x out/Doug ]] || bash setup.sh
 if [[ ${DOUG_PROVIDER:-local} != local || ${DOUG_EXTERNAL:-0} == 1 ]]; then
     exec out/Doug "$@"
@@ -23,7 +23,7 @@ cleanup(){
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 env -u DUATIU_AGENT_INVITE "${LLAMA_SERVER:-$cache/llama-server}" -m "${DOUG_GGUF:-$cache/qwen.gguf}" \
-    --host 127.0.0.1 --port "$port" -t "${DOUG_THREADS:-2}" -ngl 0 -c 4096 -np 1 \
+    --host 127.0.0.1 --port "$port" -t "${DOUG_THREADS:-2}" -ngl 0 -c 2048 -np 1 \
     --no-webui --log-disable --jinja --reasoning-budget 0 &
 backend=$!
 for i in {1..120}; do
