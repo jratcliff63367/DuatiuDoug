@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio · DuatiuDoug</title><link rel="stylesheet" href="/style.css"><script src="/desk.js" defer></script></head>
+<body>
+<header><div class="bar">
+<svg width="60" height="45" viewBox="0 0 96 68" fill="currentColor" aria-hidden="true">
+<circle cx="48" cy="10" r="8"/><path d="M46 26Q24 26 46 64ZM50 26Q72 26 50 64ZM36 26Q48 11 60 26L48 22Z"/>
+<path id="wing" d="M32 24 0 6 4 19 31 30ZM30 34 6 23 12 35 30 39ZM31 43 15 39 21 48 34 48ZM35 51 24 52 32 58 39 57Z"/>
+<use href="#wing" transform="translate(96 0) scale(-1 1)"/></svg>
+<div class="brand">DUATIU<span>DOUG</span></div><div class="tag">AGENT STUDIO</div><div id="state" role="status">Connecting</div>
+</div></header>
+<main>
+<div id="error" role="alert" hidden></div>
+<section id="setup">
+<div class="heading"><div><div class="kicker">PRACTICE SESSION</div><h1>Set up your pilots</h1></div>
+<div class="row"><select id="saved" aria-label="Saved setups"><option value="">Load a setup…</option></select><button id="save">Save setup</button></div></div>
+<form id="form">
+<div class="columns">
+<div>
+<article>
+<h2><b>01</b> Game server</h2>
+<label>Server address<input id="origin" type="url" value="http://127.0.0.1:8200" required></label>
+<div class="pair"><label>Your pilot name<input id="partner" required placeholder="John" maxlength="48"></label>
+<label>AI pilots<input type="number" id="players" value="1" min="1" max="32" required></label></div>
+<details><summary>Private server invitation</summary><label>One-time code<input id="invite" type="password" autocomplete="off"></label></details>
+</article>
+<article><h2><b>02</b> Pilot lineup</h2>
+<label>Profile<select id="profile"><option value="custom">Custom pilot</option><option value="playtest">Scout, veteran & observer</option><option value="load">Quiet test fleet</option></select></label>
+<div id="custom">
+<div class="pair"><label>Robot<select id="robot"><option>Anubis</option><option>Horus</option><option>Sekhmet</option></select></label>
+<label>Chat<select id="chatter"><option value="directed">When addressed</option><option value="social">Social</option><option value="quiet">Commands only</option></select></label></div>
+<label>Personality<textarea id="persona" rows="2" maxlength="320">Friendly, curious playtester with a dry sense of humor.</textarea></label>
+</div>
+<div id="preview" hidden></div>
+<p id="repeat"></p></article>
+</div>
+<div><article><h2><b>03</b> Intelligence</h2>
+<label>Provider<select id="provider">
+<option value="offline">Scripted · no model</option>
+<optgroup label="On this computer"><option value="embedded">Embedded · GGUF</option><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="llama">llama.cpp server</option><option value="local">Other local server</option></optgroup>
+<optgroup label="Cloud"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option><option value="remote">Other compatible API</option></optgroup>
+</select></label>
+<p id="explain"></p>
+<div id="embedded" hidden>
+<button type="button" id="download">Set up local Qwen · 409 MiB</button><p id="install" role="status"></p>
+<label>CPU threads<input id="threads" type="number" value="2" min="1" max="128"></label></div>
+<label id="local" hidden>Local API port<input id="port" type="number" min="1" max="65535"></label>
+<div id="cloud" hidden>
+<div id="other" hidden><label>Chat completions HTTPS URL<input id="endpoint" placeholder="https://…/v1/chat/completions"></label>
+<label>Response limit field<select id="format"><option value="legacy">max_tokens</option><option value="modern">max_completion_tokens</option></select></label></div>
+<label>API key<input type="password" id="key" autocomplete="off" placeholder="Used for this session only"></label>
+<label class="check"><input type="checkbox" id="consent"> <span id="permission"></span></label>
+</div>
+<div id="modelRow" hidden><label><span id="modelTitle">Model ID</span><input list="models" id="model" autocomplete="off"></label>
+<datalist id="models"></datalist><button type="button" id="list">Find models</button><p id="found" role="status"></p></div>
+<div id="budget" hidden><h3>Shared session limits</h3>
+<div class="pair"><label>Requests<input type="number" min="0" max="99999" id="limit" value="50"></label>
+<label>Estimated tokens<input type="number" min="0" max="999999999" id="tokens" value="10000"></label></div>
+<label>Tokens per reply<input id="output" type="number" min="1" max="256" value="48"></label>
+<p>Limits reset at launch. Set a billing cap with your provider.</p></div>
+<label class="check" id="persist"><input type="checkbox" id="remember">Keep recent direct messages on disk in plaintext</label>
+</article>
+<article class="launch"><p id="summary"></p><button class="primary" id="start" type="submit">Launch pilots</button></article>
+<article><h2>In-game controls</h2><p>Use the pilot’s assigned name in chat. Direct messages work too.</p>
+<p><code>Doug, join me</code> &nbsp; Join your room</p>
+<p><code>Doug, status</code> &nbsp; Check robot and readiness</p>
+<p><code>pilots, ready</code> &nbsp; Confirm the whole lineup</p>
+<p><code>pilots, enter</code> &nbsp; Enter after the host is ready</p></article></div>
+</div>
+</form>
+</section>
+<section id="live" hidden>
+<div class="heading"><div><div id="server" class="kicker"></div><h1>Live pilots</h1></div><button id="stop">Stop all pilots</button></div>
+<article id="stats"></article>
+<article><h2>Session controls</h2>
+<div class="row controls"><select id="seat" aria-label="Target pilot"></select><select id="action" aria-label="Command">
+<option>Join me</option><option>Join room</option><option>Create room</option><option>Switch teams</option><option>Robot Horus</option><option>Robot Sekhmet</option><option>Robot Anubis</option><option>Ready</option><option>Unready</option><option>Enter</option><option>Return</option><option>Leave</option></select>
+<select id="room" hidden aria-label="Visible rooms"></select><select id="arena" hidden aria-label="Arena"></select><button class="primary" id="send">Send command</button></div>
+<p>Use in-game chat to direct pilots. Try “Doug, status” or “pilots, ready”.</p><div id="notice" role="status"></div></article>
+<div id="roster"></div>
+</section>
+<footer>DUATIU &nbsp; / &nbsp; AGENT.V1 <span>Closing this tab leaves pilots running. Stop them here or press Ctrl+C in the terminal.</span></footer>
+</main>
+<dialog id="saveDialog"><form id="naming"><h2>Save setup</h2><label>Setup name<input id="title" required maxlength="48"></label><p>Saved in this browser. Keys, invitations, consent and chat are excluded.</p><div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div></form></dialog>
+</body></html>
