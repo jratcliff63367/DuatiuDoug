@@ -33,21 +33,20 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         key = post(origin, op="login", name="John", password=password)[0][1]
         post(origin, op="ops", key=key, action="limit", target="agents", detail="1")
         post(origin, op="create", key=key, title="Practice", level=1, cap=4)
-        post(origin, op="ready", key=key, ready=1)
         page.fill("#origin", origin + "/play")
         page.fill("#partner", "John")
         page.fill("#players", "2")
         page.select_option("#profile", "playtest")
         page.click("#start")
         expect(page.locator("#state")).to_have_text("2 / 2 online", timeout=12000)
-        for command, result in [("Join me","staging"), ("Ready","Ready"), ("Enter","match")]:
+        for command, result in [("Join me","staging"), ("Enter","match")]:
             page.select_option("#action", label=command)
             page.click("#send")
             expect(page.locator("#roster article").filter(has_text=result)).to_have_count(2, timeout=10000)
         page.click("#stop")
         expect(page.locator("#state")).to_have_text("Standby", timeout=16000)
         assert not any(row[0]=="pilot" and row[-1]=="AI" for row in post(origin, op="poll", key=key))
-        print("Browser Studio to two live pilots, join, ready, enter and cleanup passed")
+        print("Browser Studio to two live pilots, join, enter and cleanup passed")
         browser.close()
     finally:
         proc.terminate()

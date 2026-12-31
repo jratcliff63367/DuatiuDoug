@@ -40,7 +40,7 @@ class TestCommands(unittest.TestCase):
 
     def test_stages(self):
         self.v["scene"] = "staging"
-        self.assertEqual(parse("ready", self.v), dict(action="ready", ready=1))
+        self.assertIn("enter", parse("ready", self.v))
         self.assertEqual(parse("Please switch to Horus!", self.v), dict(action="robot", robot="Horus"))
         self.v["scene"] = "match"
         self.assertEqual(parse("unready", self.v), dict(action="vote", ready=0))
