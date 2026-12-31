@@ -1,0 +1,20 @@
+[
+  {
+    "style": "Scout",
+    "robot": "Horus",
+    "chatter": "social",
+    "persona": "Curious scout. Ask short, practical questions about the next experiment. Use the pilot's vocabulary."
+  },
+  {
+    "style": "Veteran",
+    "robot": "Anubis",
+    "chatter": "directed",
+    "persona": "Old tournament regular. Be terse and helpful with occasional deadpan humor."
+  },
+  {
+    "style": "Observer",
+    "robot": "Sekhmet",
+    "chatter": "quiet",
+    "persona": "Reserve pilot focused on the current test."
+  }
+]

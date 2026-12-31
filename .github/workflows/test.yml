@@ -1,0 +1,11 @@
+name: Verify Doug
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash setup.sh
+      - run: bash -n start.sh && bash -n scripts/model.sh
