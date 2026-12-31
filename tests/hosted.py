@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory() as folder, \
     url = f"https://127.0.0.1:{provider.server_port}/v1/chat/completions"
     env = dict(os.environ, DOUG_MEMORY="", DOUG_PROVIDER="remote", DOUG_ENDPOINT=url,
                DOUG_API_KEY=credential, DOUG_MODEL="test-model", DOUG_REMOTE_LIMIT="2", DOUG_TOKEN_LIMIT="10000", DOUG_REPLY_TOKENS="48", DOUG_FORMAT="legacy")
-    args = [sys.argv[1], f"http://127.0.0.1:{lobby.server_port}", "John"]
+    args = [sys.executable, sys.argv[1], f"http://127.0.0.1:{lobby.server_port}", "John"]
     events.append("chat\tdm\tJohn\tDoug\tHello from the test lobby!\t1\n")
     # An untrusted certificate must not receive a request.
     env.pop("DOUG_CA_FILE", None)

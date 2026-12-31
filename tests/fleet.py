@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "pilot.log"
         env = dict(os.environ, DOUG_PROVIDER="offline", DOUG_PROFILES="profiles/load.json", DUATIU_AGENT_INVITE="")
         with output.open("w") as stream:
-            fleet = subprocess.Popen(["bash", "start.sh", f"http://127.0.0.1:{port}", "John",
+            fleet = subprocess.Popen([sys.executable, "doug.py", f"http://127.0.0.1:{port}", "John",
                                       "--players", "32"], cwd=root, env=env, stdout=stream, stderr=stream)
         rows = until(lambda rs: len(roster(rs)) == 32 and
                      sorted(Counter(r[4] for r in roster(rs)).values()) == [10, 11, 11])

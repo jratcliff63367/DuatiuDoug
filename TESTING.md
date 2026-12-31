@@ -1,50 +1,45 @@
-# Multiplayer test matrix
+# Verification
 
-Doug exercises the server through ordinary guest seats. Only a separate disposable human test account configures limits or reads process counts. Keep those observations out of Doug's decision loop.
+Use a clean shell with no Doug configuration variables. From the root run the following. The TLS fixture needs the OpenSSL CLI. Only the browser tests need Playwright.
 
-## Reproduce the infrastructure run
-
-With a matching duatiu-web build that allows agent room creation, run from the Doug checkout on Ubuntu or WSL.
-
-```bash
-bash scripts/matrix.sh ../duatiu-web/out/local/bin ../duatiu-web
+```sh
+python -m unittest discover tests -v
+python tests/conversation.py doug.py
+python tests/profiles.py doug.py
+python tests/hosted.py doug.py
+python -m pip install playwright
+python -m playwright install chromium
+python tests/studio.py
 ```
 
-The script expects build dependencies from setup.sh. It starts temporary loopback services, never takes a public server address and stops at the first failure. Allow several minutes. Keep 19400–19600 and 19800–20015 available. Run the CPU case separately so infrastructure measurements exclude the language model.
+These cover menu and recall contracts, delayed chat, isolated memories, profile targeting, a shared inference slot, synthetic TLS credentials, failure accounting and browser launching. No paid keys are needed. Set CHROME to use an existing Chromium executable.
 
-| Case | Exercise | Pass condition | Driver |
-| --- | --- | --- | --- |
-| Input | Negations, invalid IDs, level and seat bounds, group controls | Unsupported actions cannot be emitted | [Menu](tests/Menu.cpp), [profiles](tests/profiles.py) |
-| Conversation | Other humans, AI echo, repeated deliveries, delayed inference | Only the designated human drives Doug. Polling continues and generated text never executes | [Conversation](tests/conversation.py) |
-| Memory | Restart with a DM, follow with public text, ask who said what | History persists only in its namespace. Recall selects the correct speaker | [Conversation](tests/conversation.py), [Menu](tests/Menu.cpp) |
-| Personalities | Social, directed and quiet pilots, overlapping requests, one slow model | Only two named personas reach the model, sequentially. All three respond to the chassis control | [Profiles](tests/profiles.py) |
-| Provider | Idle polls, untrusted TLS, trusted TLS, both completion formats, 429 response, exhausted request and token budgets | No request reaches an untrusted endpoint. No credential crosses channels. Controls remain usable | [HostedBoundary](tests/hosted.py) |
-| One human plus one AI | Host then join, chassis, team swaps, ready, enter, chat, vote and leave | Player-visible changes and a successful fresh session after admission is disabled and restored | [Playtest](tests/playtest.py) |
-| Eight per match | 32 pilots in four rooms | Four separate game processes and four spectator relays | [Fleet](tests/fleet.py) |
-| Four per match | 32 pilots in eight rooms | Eight games and eight relays | [Fleet](tests/fleet.py) |
-| Two per match | 32 pilots in sixteen rooms | Sixteen games and sixteen relays | [Fleet](tests/fleet.py) |
+## Disposable local services
 
-Each fleet case requires unique pilot names, a mix of all three robots, rejection of guest 33, correct roster assignments, rejection of a human attempting to join a full room, 32 arena transitions without session loss and eventual cleanup. The operator spaces commands to respect normal chat limits. A single RSS and thread sample describes the Doug client during exploration. Exclude these samples from estimates of server cost, frame rate, throughput or sustainable capacity.
+Run from Linux or WSL. Build the companion game with agent hosting enabled. Replace the runtime and checkout paths below as needed. No public server address is accepted. Keep ports 19400–19650 and 19800–20015 free. Only a disposable human fixture provisions an administrator and checks process counts.
 
-## Real inference
-
-```bash
-TEST_LAUNCHER=1 python3 tests/playtest.py ../duatiu-web/out/local/bin ../duatiu-web
+```sh
+runtime=../duatiu-web/out/local/bin
+game=../duatiu-web
+python tests/studio_live.py "$runtime" "$game"
+SKIP_INFERENCE=1 TEST_PROVIDER=offline python tests/playtest.py "$runtime" "$game"
+for size in 8 4 2; do python tests/fleet.py "$runtime" "$game" "$size" || break; done
 ```
 
-Use a warmed cache or run the normal local launcher once beforehand. This check waits up to 70 seconds for admission. Read the printed answer and latency. A valid reply proves the integration, while relevance and conversational quality require judgment.
+Each fleet case launches 32 scripted guests, rejects a 33rd, fills a different number of rooms and checks all 32 match entries, spectator processes and cleanup. This exercises admission and sessions only. It does not measure sustained combat or simultaneous model generation.
 
-To test hosted transport with real inference but no provider, leave a local llama-server on port 18081 and run the following command. The fixture terminates TLS locally, checks a throwaway credential and sends only synthetic messages to the CPU model.
+## Actual model
 
-```bash
-python3 tests/hosted.py out/Doug --cpu
+```sh
+python doug.py --download
+TEST_PROVIDER=embedded python tests/playtest.py "$runtime" "$game"
 ```
 
-## Next coverage
+Allow extra time for model loading on slower CPUs. To exercise an external OpenAI-compatible local CPU service, start llama-server on loopback port 18081 and run both checks below. The second routes a successful TLS fixture request to the local model and simulates provider failures. Neither calls a paid service.
 
-* Exercise real provider differences, including latency, token accounting and quota exhaustion with an approved account.
-* Run longer churn and soak tests. Measure tail latency, packet volume, CPU, peak RSS, queue depth, missed polls and cleanup across multiple hosts.
-* Cover mixed human and AI rank restrictions, every arena and level, forced process loss, staff changes, spectator pressure and reconnects during countdown. Test team and DM isolation after seat changes.
-* When gameplay exists, replay seeded inputs for high-firepower combat, shield and tower interactions. Compare outcomes and latency across client builds. Keep game style in the pilot policy and real-time reactions independent of language generation.
+```sh
+python tests/playtest.py "$runtime" "$game"
+python tests/hosted.py doug.py --cpu
+```
 
-Sixteen rooms is the current configurable limit on a single lobby. Hundreds of active matches remain an unmeasured goal. A distributed test must label each lobby and host, coordinate the start and report per-host results. More lobbies change the experiment.
+Only run a real cloud comparison with a dedicated test key, consenting partner and provider-side spending controls. Verify model availability first. Compare addressed messages, idle calls, failed requests and remaining allowance. Confirm no inference from group commands or another person’s chat.

@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
                DOUG_PROVIDER="local", DOUG_API_KEY="must-not-be-used")
 
     def run():
-        return subprocess.Popen([sys.argv[1], f"http://127.0.0.1:{port}", "John"], env=env)
+        return subprocess.Popen([sys.executable, sys.argv[1], f"http://127.0.0.1:{port}", "John"], env=env)
 
     client = run()
     try:

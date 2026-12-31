@@ -72,7 +72,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
     env = dict(os.environ, DOUG_PROVIDER="local", DOUG_PORT=str(server.server_port),
                DOUG_PROFILES=str(Path(__file__).resolve().parents[1] / "profiles/playtest.json"),
                DUATIU_AGENT_INVITE="", DOUG_MEMORY="")
-    proc = subprocess.Popen([sys.argv[1], f"http://127.0.0.1:{server.server_port}", "John",
+    proc = subprocess.Popen([sys.executable, sys.argv[1], f"http://127.0.0.1:{server.server_port}", "John",
                              "--players", "3"], env=env)
     try:
         wait(lambda: {p["robot"] for p in pilots.values()} == {"Horus", "Anubis", "Sekhmet"})

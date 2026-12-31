@@ -1,11 +1,26 @@
-name: Verify Doug
+name: Verify Python pilots
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  ubuntu:
+  checks:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: bash setup.sh
-      - run: bash -n start.sh && bash -n scripts/model.sh
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exercise menus, conversations, virtual seats and hosted budgets
+        run: |
+          python -m unittest discover tests -v
+          python tests/conversation.py doug.py
+          python tests/profiles.py doug.py
+          python tests/hosted.py doug.py
+      - name: Exercise the browser controls
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+          python tests/studio.py

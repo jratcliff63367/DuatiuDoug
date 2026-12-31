@@ -14,7 +14,7 @@ runtime = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(Path(sys.argv[2]).resolve() / "scripts"))
 from account import provision
 
-doug = Path(__file__).resolve().parents[1] / "out/Doug"
+doug = Path(__file__).resolve().parents[1] / "doug.py"
 port = 19400
 password = secrets.token_hex(24)
 
@@ -47,10 +47,10 @@ def say(text, channel="all"):
 
 def start():
     """Run the real client without storing any login or API key in the repository."""
-    launch = ["bash", doug.parents[1] / "start.sh"] if os.getenv("TEST_LAUNCHER") else [doug]
+    launch = [sys.executable, doug]
     return subprocess.Popen([*launch, f"http://127.0.0.1:{port}", "John"],
                             env=dict(os.environ, DOUG_MEMORY=str(Path(folder) / "history.json"),
-                                     DOUG_PROVIDER="local"))
+                                     DOUG_PROVIDER=os.getenv("TEST_PROVIDER","local")))
 
 
 def stop(proc):
