@@ -64,7 +64,7 @@ class Pilot:
             self.history = {k: [] for k in ("all", "team", "room", "dm")}
             self.history["dm"] = list(self.disk.get(self.namespace, []))[-6:]
             print(self.agent.name, scene, "room", me[1], "team", me[2], flush=True)
-        ready = [me[0]] in state.get("confirmed", []) or state.get("vote", [["0"]])[0][0] == "1"
+        ready = state.get("vote", [["0"]])[0][0] == "1"
         view = dict(name=me[0], scene=scene, room=me[1], team=("Blue", "Gold")[int(me[2])],
                     robot=me[6], ready=ready, rooms=state.get("room", []))
         for row in state.get("pilot", []):

@@ -75,7 +75,7 @@ class Agent:
 
     def command(self, action="poll", **fields):
         """Return structured protocol rows and only newly delivered chat. No secret-bearing rows."""
-        if action not in ("poll", "create", "join", "robot", "team", "ready", "start", "chat",
+        if action not in ("poll", "create", "join", "robot", "team", "start", "chat",
                           "vote", "return", "leave", "die", "exit"):
             raise AgentError("Unsupported command")
         if not fields.keys() <= {"id", "title", "level", "gameLevel", "cap", "spectatorCap", "robot", "ready", "channel", "text", "to", "serial"}:

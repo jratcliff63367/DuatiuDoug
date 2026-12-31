@@ -34,8 +34,10 @@ def parse(text, v):
         return dict(action="join", id=v["partnerRoom"])
     if m := re.fullmatch(r"join (?:room )?([1-9][0-9]{0,8})", s):
         return dict(action="join", id=m[1])
-    if s in ("ready", "ready up", "unready", "vote to start"):
-        return dict(action="vote" if v["scene"] == "match" else "ready", ready=int(s != "unready"))
+    if s in ("ready", "ready up", "unready", "withdraw vote", "vote to start"):
+        if v["scene"] != "match":
+            return "Say enter to explore. Voting happens in the arena."
+        return dict(action="vote", ready=int(s not in ("unready", "withdraw vote")))
     if s in ("enter", "enter the arena", "start", "come on in", "join the arena"):
         return dict(action="start")
     if s in ("leave", "leave room", "leave the room"):

@@ -94,8 +94,6 @@ with tempfile.TemporaryDirectory() as folder:
         assert all(r[2] == rooms[names[names.index(r[1])//size*size]] for r in roster(rows))
         assert send("join", key=key, id=rooms[names[0]])[0][0] == "error"
         print(f"{matches} isolated rooms at capacity, extra human rejected", flush=True)
-        say("pilots, ready")
-        time.sleep(2)
         say("pilots, enter")
         until(lambda rs: sum(r[0] == "room" and r[6] == "1" for r in rs) == matches)
         until(lambda rs: output.read_text().count("match room ") == 32)

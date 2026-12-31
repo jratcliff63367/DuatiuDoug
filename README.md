@@ -15,7 +15,7 @@ On Linux or WSL use `python3` or `bash start.sh --studio`. Studio opens your def
 1. In the **game**, enable Operations → Lobby limits → Allow AI agents. Raise the guest cap for multiple pilots. Restricted servers require a fresh one-use invitation for one guest.
 2. In **Studio**, paste the lobby URL (with or without `/play`) and enter your human pilot name. Set the number of pilots. Try the three-person Scout, Veteran and Observer lineup.
 3. Leave Scripted selected for a first run. Click **Launch**. Rooms contain up to eight pilots including humans. Create a room in the game and send **pilots, join me** in Global, or select pilots and send **Join me** in Studio.
-4. Confirm your own Ready. Send **pilots, ready** then **pilots, enter** while everyone can hear you. Join the arena. Try **Doug, status** or DM a named pilot.
+4. Send **pilots, enter** while everyone can hear you. Join the arena. Try **Doug, status** or DM a named pilot.
 5. Stop all pilots from Studio or use Ctrl+C. Closing a browser tab leaves Doug running. Reloading the same tab reconnects. A dropped game session retries with backoff and returns to the lobby. A consumed invitation cannot be reused.
 
 Studio automatically restores your last settings from `~/.local/state/duatiu-doug/studio.json` on the computer running Doug, even if the browser or Studio port changes. Edits save automatically. Relaunch pilots explicitly. API keys, invitations, cloud consent, DM persistence and messages are excluded.
@@ -42,8 +42,8 @@ Each seat has its own robot, chatter policy and conversation. **Commands only** 
 | Doug, join 3 | Join room 3 |
 | Doug, go gold | Switch to Gold in staging |
 | Doug, choose Horus | Select robot and reset staging readiness |
-| Doug, ready | Confirm choices in staging or vote in the match |
-| Doug, unready | Withdraw confirmation or vote |
+| Doug, ready | Vote to start inside the arena |
+| Doug, unready | Withdraw the match vote |
 | Doug, enter | Enter exploration after the host confirms |
 | Doug, return | Return to staging before competition |
 | Doug, leave | Leave the staging room |
