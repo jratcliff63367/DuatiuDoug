@@ -18,6 +18,8 @@ On Linux or WSL use `python3` or `bash start.sh --studio`. Studio opens your def
 4. Confirm your own Ready. Send **pilots, ready** then **pilots, enter** while everyone can hear you. Join the arena. Try **Doug, status** or DM a named pilot.
 5. Stop all pilots from Studio or use Ctrl+C. Closing a browser tab leaves Doug running. Reloading the same tab reconnects. A dropped game session retries with backoff and returns to the lobby. A consumed invitation cannot be reused.
 
+Studio automatically restores your last settings from `~/.local/state/duatiu-doug/studio.json` on the computer running Doug, even if the browser or Studio port changes. Edits save automatically. Relaunch pilots explicitly. API keys, invitations, cloud consent, DM persistence and messages are excluded.
+
 **Save setup** remembers nonsecret form values under a name in this browser at the same address. Keys, invitations, consent, DM persistence and chat are excluded. Keep secrets out of the name, personality, addresses and model ID. Saving to an existing name replaces it.
 
 ## Choose a conversation engine

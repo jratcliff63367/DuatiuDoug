@@ -14,7 +14,7 @@ function problem(message="") {
 }
 
 async function api(action,data={}) {
-  const r=await fetch("/"+action,{method:"POST",headers:{"X-Studio":token,"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const r=await fetch("/"+action,{method:"POST",keepalive:action==="autosave",headers:{"X-Studio":token,"Content-Type":"application/json"},body:JSON.stringify(data)});
   const state=await r.json();
   if(!r.ok) throw Error(state.error || "Studio request failed");
   return state;
@@ -40,6 +40,39 @@ function fill(id,items) {
 
 function selection() {
   return Object.fromEntries(names.map(id=>[id,$(id).value]));
+}
+
+// Coalesce typing and serialize writes so an earlier edit cannot finish last.
+let saveTimer, pendingSave=Promise.resolve(), lastSelection;
+function saveCurrent() {
+  clearTimeout(saveTimer);
+  const values=selection(), encoded=JSON.stringify(values);
+  if(encoded===lastSelection) return pendingSave;
+  lastSelection=encoded;
+  $("autosave").textContent="Saving settings…";
+  pendingSave=pendingSave.then(async()=>{
+    try {
+      await api("autosave",values);
+      if(lastSelection===encoded) $("autosave").textContent="Settings saved on this computer.";
+    } catch {
+      if(lastSelection===encoded) {
+        lastSelection=null;
+        $("autosave").textContent="Could not save settings. Check local file permissions.";
+      }
+    }
+  });
+  return pendingSave;
+}
+
+function restore(values) {
+  for(const id of names) {
+    if(typeof values[id]!=="string") continue;
+    const field=$(id);
+    if(field.options && !Array.from(field.options).some(o=>o.value===values[id])) continue;
+    field.value=values[id];
+  }
+  forget();
+  provider(false);
 }
 
 function settings() {
@@ -143,8 +176,8 @@ $("profile").onchange=$("players").oninput=lineup;
 $("saved").onchange=()=>{
   if(!$("saved").value) return;
   const selected=setups[Number($("saved").value)];
-  for(const id of names) $(id).value=selected.values[id] || "";
-  forget();provider(false);
+  restore(selected.values);
+  saveCurrent();
 };
 bind("save",()=>$("saveDialog").showModal());
 bind("cancel",()=>$("saveDialog").close());
@@ -161,7 +194,7 @@ bind("list",async()=>{
   const {models}=await api("models",settings());
   fill("models",models.map(m=>[m,m]));
   $("found").textContent=models.length+" IDs found. Choose a chat model in the field above.";
-  if(models.length===1) $("model").value=models[0];
+  if(models.length===1) { $("model").value=models[0]; saveCurrent(); }
   $("model").focus();
 });
 $("action").onchange=()=>{
@@ -186,6 +219,7 @@ $("form").onsubmit=async event=>{
   try {
     const s=settings();
     if(s.provider==="remote"&&!s.endpoint) throw Error("Enter a trusted provider URL");
+    await saveCurrent();
     display(await api("start",s));
     forget();
   } catch(e) {problem(e.message);}
@@ -201,5 +235,18 @@ async function poll() {
 api("init").then(data=>{
   config=data;
   fill("arena",data.maps.map(m=>[m,m]));
-  refreshSaved();provider(true);poll();
+  refreshSaved();
+  restore(data.last);
+  lastSelection=JSON.stringify(selection());
+  if(Object.keys(data.last).length) $("autosave").textContent="Last settings restored. Changes save automatically.";
+  $("form").addEventListener("input",e=>{
+    if(!names.includes(e.target.id)) return;
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(saveCurrent,250);
+  });
+  $("form").addEventListener("change",e=>{
+    if(names.includes(e.target.id)) saveCurrent();
+  });
+  window.addEventListener("pagehide",saveCurrent);
+  poll();
 }).catch(e=>problem(e.message));

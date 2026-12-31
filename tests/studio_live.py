@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     server = subprocess.Popen([runtime / "DuatiuLobby", "19404"], cwd=folder,
                               env=dict(os.environ, GAME_PORT="19520", DUATIU_CHAT_MODE="dictionary"))
     proc = subprocess.Popen([sys.executable, "doug.py", "--studio", "--no-browser", "--studio-port", "0"],
-                            cwd=root, stdout=subprocess.PIPE, text=True)
+                            cwd=root, env=dict(os.environ, HOME=folder, USERPROFILE=folder), stdout=subprocess.PIPE, text=True)
     try:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
         page = browser.new_page()
