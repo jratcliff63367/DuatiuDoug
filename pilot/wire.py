@@ -1,10 +1,26 @@
 """Duatiu agent.v1 wire adapter, derived from duatiu-web/scripts/agent.py."""
 import http.client
+import re
 from urllib.parse import urlencode, urlsplit
 
 
 class AgentError(RuntimeError):
     """A rejected command or unavailable service. Never include a credential."""
+
+
+def game_origin(address):
+    """Accept a server origin or the lobby URL copied from a browser."""
+    address = address.strip()
+    if not re.fullmatch(r"(?:https://[\w.-]+|http://(?:localhost|127\.0\.0\.1))(?::[0-9]{1,5})?(?:/play)?/?",
+                        address, re.ASCII | re.IGNORECASE):
+        raise ValueError("Enter an HTTPS or local HTTP game address, optionally ending in /play")
+    url = urlsplit(address)
+    port = url.port
+    if port == 0:
+        raise ValueError("Enter a valid game server port")
+    default = 443 if url.scheme == "https" else 80
+    suffix = f":{port}" if port and port != default else ""
+    return f"{url.scheme}://{url.hostname}{suffix}"
 
 
 def post(origin, **fields):
@@ -15,9 +31,12 @@ def post(origin, **fields):
         raise AgentError("Use HTTPS or a loopback practice server")
     connection = (http.client.HTTPConnection if local else http.client.HTTPSConnection)(
         url.hostname, url.port, timeout=5)
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    if not local:
+        # The public proxy requires the site's origin on both /api and /match/PORT/api.
+        headers["Origin"] = f"https://{url.netloc}"
     try:
-        connection.request("POST", url.path.rstrip("/") + "/api", urlencode(fields),
-                           {"Content-Type": "application/x-www-form-urlencoded"})
+        connection.request("POST", url.path.rstrip("/") + "/api", urlencode(fields), headers)
         response = connection.getresponse()
         if response.status != 200:
             raise AgentError(f"HTTP {response.status}")
@@ -35,10 +54,10 @@ class Agent:
     """Single-owner guest session. Poll while idle. Only expose observations to the driver."""
 
     def __init__(self, origin, invite=""):
-        self.origin = origin.rstrip("/")
-        url = urlsplit(self.origin)
-        if url.path or url.query or url.fragment or url.username or not url.hostname:
-            raise AgentError("Supply the lobby origin only")
+        try:
+            self.origin = game_origin(origin)
+        except ValueError as exc:
+            raise AgentError(str(exc)) from exc
         self._game = self._ticket = ""
         self._seen = [0, 0]
         reply = post(self.origin, op="agent.v1", action="connect", invite=invite)[0]

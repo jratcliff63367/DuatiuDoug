@@ -3,12 +3,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
 from pathlib import Path
+import re
 import secrets
 import signal
+import tempfile
 import threading
 import webbrowser
 
 from .fleet import Fleet
+from .wire import game_origin
 from .menu import MAPS, parse
 from .models import MODEL, CLOUD, LOCAL, Provider, prepare
 
@@ -17,9 +20,50 @@ ASSETS = {"/": ("index.html", "text/html"), "/desk.js": ("desk.js", "text/javasc
           "/style.css": ("style.css", "text/css")}
 
 
+# Never persist a launch payload. Keep credentials, invitations, message history
+# and both consent switches outside the saved form, even for direct API calls.
+SETUP_FIELDS = ("origin", "partner", "players", "provider", "model", "port", "threads",
+                "endpoint", "format", "profile", "persona", "robot", "chatter", "limit", "tokens", "output")
+
+
+def setup_values(data):
+    values = {k: data[k] for k in SETUP_FIELDS if isinstance(data.get(k), str)}
+    if values.get("origin"):
+        try:
+            values["origin"] = game_origin(values["origin"])
+        except ValueError:
+            del values["origin"]
+    if values.get("endpoint") and not re.fullmatch(
+            r"https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?/[a-zA-Z0-9_./-]+", values["endpoint"]):
+        del values["endpoint"]
+    return values
+
+
+def read_setup(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return setup_values(data) if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_setup(path, data):
+    """Publish one complete setup. A crash during writing leaves the previous one intact."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8")
+    temp = Path(stream.name)
+    try:
+        with stream:
+            json.dump(setup_values(data), stream, ensure_ascii=False)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 class Desk:
     def __init__(self):
         self.lock = threading.Lock()
+        self.setup = Path.home() / ".local/state/duatiu-doug/studio.json"
         self.fleet = None
         self.install = ""
 
@@ -50,8 +94,12 @@ class Desk:
             self.install = "Setup failed. Check pip, CPU wheel availability, connection and disk space."
 
     def request(self, action, data):
+        if action == "autosave":
+            with self.lock:
+                write_setup(self.setup, data)
+            return {}
         if action == "init":
-            return dict(maps=MAPS, local=LOCAL, cloud=CLOUD, profiles={
+            return dict(last=read_setup(self.setup), maps=MAPS, local=LOCAL, cloud=CLOUD, profiles={
                 p.stem: json.loads(p.read_text()) for p in (ROOT / "profiles").glob("*.json")})
         if action in ("start", "models"):
             cfg = {k: v for k, v in data.items() if k in (

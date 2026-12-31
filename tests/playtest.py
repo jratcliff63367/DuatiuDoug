@@ -48,7 +48,7 @@ def say(text, channel="all"):
 def start():
     """Run the real client without storing any login or API key in the repository."""
     launch = [sys.executable, doug]
-    return subprocess.Popen([*launch, f"http://127.0.0.1:{port}", "John"],
+    return subprocess.Popen([*launch, f"http://127.0.0.1:{port}/play/", "John"],
                             env=dict(os.environ, DOUG_MEMORY=str(Path(folder) / "history.json"),
                                      DOUG_PROVIDER=os.getenv("TEST_PROVIDER","local")))
 
