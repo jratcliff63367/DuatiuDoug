@@ -132,6 +132,11 @@ function display(data) {
   }));
 }
 
+// Show the server address when leaving the field. Python validates saved setups and CLI input too.
+$("origin").onchange=event=>{
+  const field=event.target;
+  field.value=field.value.trim().replace(/^(https?:\/\/[\w.-]+(?::\d+)?)\/play\/?$/i,"$1");
+};
 $("provider").onchange=()=>provider(true);
 $("endpoint").oninput=()=>{$("key").value="";consent();};
 $("profile").onchange=$("players").oninput=lineup;

@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         post(origin, op="ops", key=key, action="limit", target="agents", detail="1")
         post(origin, op="create", key=key, title="Practice", level=1, cap=4)
         post(origin, op="ready", key=key, ready=1)
-        page.fill("#origin", origin)
+        page.fill("#origin", origin + "/play")
         page.fill("#partner", "John")
         page.fill("#players", "2")
         page.select_option("#profile", "playtest")

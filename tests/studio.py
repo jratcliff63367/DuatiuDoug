@@ -63,7 +63,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Lobby) as srv, sync_playwright() as p
         if os.getenv("CAPTURE"):
             p.screenshot(path="/tmp/doug-studio.png", full_page=True)
         p.fill("#partner", "John")
-        p.fill("#origin", f"http://127.0.0.1:{srv.server_port}")
+        p.fill("#origin", f"http://127.0.0.1:{srv.server_port}/play")
+        p.locator("#origin").blur()
+        expect(p.locator("#origin")).to_have_value(f"http://127.0.0.1:{srv.server_port}")
         p.select_option("#provider", "openai")
         p.fill("#key", "fake-secret")
         p.fill("#model", "test")

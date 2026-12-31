@@ -7,11 +7,10 @@ import re
 import tempfile
 import threading
 import time
-from urllib.parse import urlsplit
 
 from .menu import parse, recall, status, ROBOTS
 from .models import Provider, Worker, bounded
-from .wire import Agent, AgentError
+from .wire import Agent, AgentError, game_origin
 
 
 def profiles(cfg, count):
@@ -192,10 +191,7 @@ class Pilot:
 
 class Fleet:
     def __init__(self, cfg):
-        self.origin = cfg["origin"].strip().rstrip("/")
-        url = urlsplit(self.origin)
-        if not re.fullmatch(r"(?:https://[\w.-]+|http://(?:localhost|127\.0\.0\.1))(?::\d{1,5})?", self.origin) or url.port == 0:
-            raise ValueError("Enter an HTTPS game origin or local HTTP origin without /play")
+        self.origin = game_origin(cfg["origin"])
         self.partner = cfg["partner"].strip().lower()
         if not self.partner:
             raise ValueError("Enter your human pilot name")

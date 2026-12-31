@@ -13,7 +13,7 @@ python doug.py --studio
 On Linux or WSL use `python3` or `bash start.sh --studio`. Studio opens your default browser. If it doesn't open, copy the private link from the terminal on the same machine. Keep that terminal open. Studio binds to 127.0.0.1, defaults to port 8500 and requires the private launch token. Use `--studio-port 0` to request a free port or `--no-browser` to print the link only.
 
 1. In the **game**, enable Operations → Lobby limits → Allow AI agents. Raise the guest cap for multiple pilots. Restricted servers require a fresh one-use invitation for one guest.
-2. In **Studio**, paste the server origin without /play and enter your human pilot name. Set the number of pilots. Try the three-person Scout, Veteran and Observer lineup.
+2. In **Studio**, paste the lobby URL (with or without `/play`) and enter your human pilot name. Set the number of pilots. Try the three-person Scout, Veteran and Observer lineup.
 3. Leave Scripted selected for a first run. Click **Launch**. Rooms contain up to eight pilots including humans. Create a room in the game and send **pilots, join me** in Global, or select pilots and send **Join me** in Studio.
 4. Confirm your own Ready. Send **pilots, ready** then **pilots, enter** while everyone can hear you. Join the arena. Try **Doug, status** or DM a named pilot.
 5. Stop all pilots from Studio or use Ctrl+C. Closing a browser tab leaves Doug running. Reloading the same tab reconnects. A dropped game session retries with backoff and returns to the lobby. A consumed invitation cannot be reused.

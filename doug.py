@@ -12,7 +12,7 @@ from pilot.models import prepare, PROVIDERS
 def main():
     env = os.getenv
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("origin", nargs="?", help="Game server origin")
+    parser.add_argument("origin", nargs="?", help="Game server address or lobby URL ending in /play")
     parser.add_argument("partner", nargs="?", help="Human pilot")
     parser.add_argument("--studio", action="store_true", help="Open the local browser controls")
     parser.add_argument("--no-browser", action="store_true")
